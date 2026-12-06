@@ -126,7 +126,7 @@ S("b9","Raju / Molly","10639 Mistflower Ln","Tampa",28.16283,-82.30077),
 S("b10","Dijo / Minu","1297 Bering Rd","Wesley Chapel",28.17738,-82.27795),
 S("b11","Baby / Aleyamma","32336 Eldorado Canyon Loop","Wesley Chapel",28.19043,-82.28323)]}};
 const G={"a4>a3":[11,4.7],"a3>a2":[10,3.2],"a2>a1":[6,2.7],"a1>a14":[36,19.2],"a14>a5":[15,7.2],"a10>a11":[18,9.1],"a11>a12":[15,6.2],"a1>a2":[6,2.7],"a2>a3":[7,3.2],"a3>a4":[10,4.7],"a4>a5":[28,21.9],"a5>a6":[4,1.9],"a6>a7":[10,4.7],"a7>a9":[12,5.8],"a7>a8":[10,3.8],"a8>a9":[6,3.3],"a9>a10":[3,0.7],"a12>a13":[1,0.03],
-"b2>b1":[13,6.4],"b1>b6":[15,7.1],"b6>b4":[9,3.4],"b5>b3":[11,4.9],"b1>b4":[15,8.2],"b6>b3":[11,3.8],"b3>b7":[7,2.5],"b1>b2":[13,6.4],"b2>b3":[9,2.7],"b3>b4":[10,4.9],"b4>b5":[1,0.02],"b5>b6":[9,3.5],"b6>b7":[10,3.7],"b7>b8":[1,0.08],"b8>b9":[2,0.5],"b9>b11":[6,3.2]};
+"b2>b1":[18,6.4],"b1>b6":[18,7.1],"b6>b4":[9,3.4],"b5>b3":[11,4.9],"b1>b4":[15,8.2],"b6>b3":[11,3.8],"b3>b7":[7,2.5],"b1>b2":[13,6.4],"b2>b3":[9,2.7],"b3>b4":[10,4.9],"b4>b5":[1,0.02],"b5>b6":[9,3.5],"b6>b7":[10,3.7],"b7>b8":[1,0.08],"b8>b9":[2,0.5],"b9>b10":[8,4.1],"b10>b11":[4,1.5]};
 const DEF=k=>({start:k==="d12"?720:840,stay:20,order:[],buf:0,stays:{},drives:{},miles:{},addr:{},ev:{},hist:[]});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -301,7 +301,7 @@ $("#list").addEventListener("change",e=>{const d=e.target.dataset,st=state[day],
 $("#list").addEventListener("click",e=>{const d=e.target.dataset;if(d.skip){e.target.blur();toggleSkip(d.skip)}else if(d.move){e.target.blur();moveStop(d.move,+d.by)}});
 $("#vAll").onclick=()=>{near=false;render()};$("#vNear").onclick=()=>{near=true;render()};
 $("#copy").onclick=async()=>{const c=compute(day),s=statusText(day,c);
- const text=`🎄 Caroling ${DAYS[day].label} (as of ${fmt(nyNow().min)})\n${s.big}\n${s.sub}\nExpected finish: ${fmt(c.end)}\n\n`+c.vis.filter(r=>!r.gone).map(r=>`${fmt(r.a)} ${r.s.n}${addrOf(r.s,state[day])?" – "+addrOf(r.s,state[day]):""}`).join("\n");
+ const text=`🎄 MT Christmas Caroling ${DAYS[day].label} (as of ${fmt(nyNow().min)})\n${s.big}\n${s.sub}\nExpected finish: ${fmt(c.end)}\n\n`+c.vis.filter(r=>!r.gone).map(r=>`${fmt(r.a)} ${r.s.n}${addrOf(r.s,state[day])?" – "+addrOf(r.s,state[day]):""}`).join("\n");
  const box=$("#copyBox");box.value=text;box.hidden=false;
  try{await navigator.clipboard.writeText(text);$("#copy").textContent="Copied ✓"}catch(e){box.select();$("#copy").textContent="Select and copy below"}
  setTimeout(()=>$("#copy").textContent="Copy update for the group chat",2500)};
