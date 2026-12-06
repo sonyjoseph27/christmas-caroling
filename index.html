@@ -50,11 +50,16 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 textarea{width:100%;font:13px ui-monospace,monospace;padding:10px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.banner{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:400/237;background:#050d2e;isolation:isolate;cursor:pointer}
+.banner svg{position:absolute;inset:0;width:100%;height:100%;background:none}
+.banner .txt{position:absolute;left:20px;right:20px;top:18px;color:#fff;text-shadow:0 1px 8px rgba(3,10,40,.7);z-index:2}
+.banner .eyebrow{color:#c9dcff}.banner h1{font-size:min(34px,6.7vw);margin:4px 0;color:#fff}.banner .mute{color:#d6e4ff}
 </style>
 </head>
 <body>
 <main>
-<header><div class="eyebrow" id="dateLong"></div><h1>MT Christmas Caroling</h1><div class="mute" id="sync">Connecting to live updates…</div></header>
+<header class="banner" id="banner" aria-label="MT Christmas Caroling"><svg id="sc" viewBox="0 0 400 237" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Animated night scene: three wise men on camels travel across the desert under the Star of Bethlehem to the stable where Mary, Joseph and baby Jesus rest"></svg><div class="txt"><div class="eyebrow" id="dateLong"></div><h1>MT Christmas Caroling</h1><div class="mute" id="sync">Connecting to live updates…</div></div></header>
 <div class="tabs" id="views" hidden><button id="vView">Map &amp; schedule</button><button id="vAdmin">Admin</button></div>
 <div class="tabs"><button data-day="d12">December 12</button><button data-day="d19">December 19</button></div>
 <section class="card" id="now"></section>
@@ -339,6 +344,93 @@ const NOTLIVE="⚠ Live updates aren’t set up yet. Times shown are the origina
    catch(e){$("#authMsg").textContent=e.code==="permission-denied"?user.email+" isn’t on the admin list.":"Couldn’t check admin access ("+(e.code||"error")+"). Reload to try again."}
   }
   render()});
+})();
+</script>
+<script>
+(function(){
+const sc=document.getElementById("sc");
+const T=14,HOLD=14,FLOOR=250,GROUND=215,STAR={x:347,y:30};
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>.5-.5*Math.cos(Math.PI*clamp(x));
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const star4=(r,f)=>`<path d="M0,${-r} L${r*.22},${-r*.22} L${r},0 L${r*.22},${r*.22} L0,${r} L${-r*.22},${r*.22} L${-r},0 L${-r*.22},${-r*.22}Z" fill="${f}"/>`;
+const dune=(y0,amp,per,ph)=>{let d=`M-20,300 L-20,${y0}`;for(let x=-20;x<=520;x+=10){const y=y0+amp*Math.sin(x/per*6.283+ph)+amp*.4*Math.sin(x/per*14.3+ph*2);d+=` L${x},${y.toFixed(1)}`}return d+" L520,300Z"};
+const KINGS=[{robe:"#6a3fb0",trim:"#f2c14e"},{robe:"#b3262e",trim:"#f2c14e"},{robe:"#1f8f74",trim:"#f2c14e"}];
+const CROWN='<path d="M-3,-35.5 L-2.6,-42 L-.6,-38.3 L2,-43 L4.6,-38.3 L6.6,-42 L7,-35.5Z" fill="#ffd45e"/>';
+function camel(i,k){const cc="#c89b62",dk="#9a7243";
+ const leg=(x,c,id)=>`<g id="${id}"><line x1="${x}" y1="-17" x2="${x}" y2="-1" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${x}" cy="-1" r="1.9" fill="#5a4326"/></g>`;
+ const gift=[`<rect x="-3.2" y="-3" width="6.4" height="5.4" rx=".8" fill="#ffd45e"/><rect x="-3.6" y="-4.4" width="7.2" height="2" rx=".6" fill="#f2b13c"/>`,`<path d="M-3,2 Q-4.5,-3 -2,-5 L2,-5 Q4.5,-3 3,2Z" fill="#ffd45e"/><rect x="-2" y="-7" width="4" height="2.4" rx="1" fill="#f2b13c"/>`,`<path d="M-4,-2 Q0,4 4,-2Z" fill="#ffd45e"/><line x1="0" y1="-2" x2="0" y2="-8" stroke="#f2b13c" stroke-width=".8"/><circle cx="0" cy="-8.4" r="1.2" fill="#f2b13c"/>`][i];
+ return `<g id="k${i}"><g id="c${i}">${leg(-11,dk,"lfb"+i)}${leg(10,dk,"lff"+i)}
+ <path d="M-19,-21 Q-19,-30 -7,-29 Q-4,-40 1,-40 Q6,-40 8,-29 Q19,-30 20,-23 Q19,-16 9,-16 L-11,-16 Q-19,-16 -19,-21Z" fill="${cc}"/>
+ <path d="M-19,-23 Q-24,-27 -22,-17" stroke="${dk}" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path d="M14,-27 Q23,-33 23,-45 L27,-45 Q28,-29 20,-19Z" fill="${cc}"/><ellipse id="hd${i}" cx="29" cy="-46" rx="6.5" ry="3.3" fill="${cc}"/><circle cx="30.5" cy="-46.5" r=".9" fill="#2b1d10"/>
+ ${leg(-6,cc,"nb"+i)}${leg(15,cc,"nf"+i)}
+ <path d="M-10,-32 L10,-32 L11,-21 L-11,-21Z" fill="${k.robe}"/><path d="M-10,-32 L10,-32 L10.4,-29.5 L-10.4,-29.5Z" fill="${k.trim}"/>
+ <path d="M-11,-21 l2,3 l2,-3 l2,3 l2,-3 l2,3 l2,-3 l2,3 l2,-3 l2,3 l2,-3Z" fill="${k.trim}" opacity=".9"/></g>
+ <g id="r${i}"><path d="M-8,-33 Q-9,-48 0,-52 Q9,-48 8,-33Z" fill="${k.robe}"/><path d="M-8,-34 Q-13,-30 -11,-23 L-6,-30Z" fill="${k.robe}" opacity=".85"/><path d="M-3,-52 L0,-49 L3,-52 L2,-34 L-2,-34Z" fill="${k.trim}" opacity=".9"/>
+ <circle cx="0" cy="-57" r="4.6" fill="#e3b98f"/><path d="M-4.8,-60 L-4.3,-66.5 L-2.2,-62.7 L0,-67.5 L2.2,-62.7 L4.3,-66.5 L4.8,-60Z" fill="#ffd45e"/>
+ <g transform="translate(7,-45)">${gift}</g></g></g>`}
+const houses_=`<g fill="#10175a"><rect x="336" y="-9" width="9" height="9"/><rect x="347" y="-14" width="8" height="14"/><path d="M356,0 L356,-10 Q362,-20 368,-10 L368,0Z"/><rect x="369" y="-8" width="9" height="8"/><rect x="379" y="-12" width="8" height="12"/><rect x="388" y="-7" width="10" height="7"/><rect x="361.4" y="-27" width="1.2" height="8"/><rect x="359.5" y="-25.5" width="5" height="1.2"/></g><g fill="#ffd86b"><rect x="339" y="-6" width="2" height="2.4"/><rect x="350" y="-9" width="2" height="2.4"/><rect x="372" y="-5" width="2" height="2.4"/><rect x="382" y="-8" width="2" height="2.4"/><rect x="390.5" y="-4" width="2" height="2.4"/><rect x="361" y="-6" width="2.2" height="3"/></g>`;
+let stars=[];for(let n=0;n<44;n++)stars.push({x:rnd()*400,y:rnd()*125+3,r:.5+rnd()*1.1,p:rnd()*6.28});
+let grain="";for(let n=0;n<300;n++){grain+=`<rect x="${(rnd()*400).toFixed(1)}" y="${(rnd()*237).toFixed(1)}" width="${(.6+rnd()*.9).toFixed(1)}" height="${(.6+rnd()*.9).toFixed(1)}" fill="${n%2?"#fff":"#000"}" opacity="${(.05+rnd()*.06).toFixed(2)}"/>`}
+sc.innerHTML=`<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b33"/><stop offset=".45" stop-color="#101c6a"/><stop offset=".8" stop-color="#2a3a99"/><stop offset="1" stop-color="#3c4cb0"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd86b" stop-opacity=".45"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warm"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".95"/><stop offset=".55" stop-color="#ff9a3c" stop-opacity=".3"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="400" height="237" fill="url(#sky)"/><g id="twk">${stars.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(2)}" fill="#fff"/>`).join("")}</g>
+<path d="${dune(186,7,300,.6)}" fill="#232a85"/><g transform="translate(-291,188) scale(.9)">${houses_}</g>
+<path d="${dune(200,8,230,2.1)}" fill="#171e70"/>
+<path d="${dune(212,5,170,4.0)}" fill="#0c1245"/>
+<g id="stable" transform="translate(324,${GROUND}) scale(.72) translate(-200,-${FLOOR})">
+  <circle id="lglow" cx="200" cy="${FLOOR-26}" r="120" fill="url(#warm)" opacity=".5"/>
+  <rect x="128" y="190" width="7" height="${FLOOR-190}" fill="#6b4527"/><rect x="265" y="190" width="7" height="${FLOOR-190}" fill="#6b4527"/>
+  <polygon points="112,192 200,148 288,192" fill="#4a2e1a"/><g stroke="#6e4a2b" stroke-width="1.2" opacity=".7"><line x1="200" y1="148" x2="150" y2="192"/><line x1="200" y1="148" x2="200" y2="192"/><line x1="200" y1="148" x2="250" y2="192"/></g>
+  <rect x="116" y="188" width="168" height="7" rx="2" fill="#6b4527"/>
+  <ellipse cx="200" cy="${FLOOR}" rx="86" ry="7" fill="#b88a3a"/>
+    <g id="manger"><path d="M182,${FLOOR-1} L186,${FLOOR-13} L214,${FLOOR-13} L218,${FLOOR-1}Z" fill="#7a4f2a"/><path d="M184,${FLOOR-13} Q200,${FLOOR-19} 216,${FLOOR-13} L215,${FLOOR-10} L185,${FLOOR-10}Z" fill="#e2c065"/>
+   <circle id="bh" cx="200" cy="${FLOOR-18}" r="24" fill="url(#glow)" opacity=".85"/><ellipse cx="200" cy="${FLOOR-17}" rx="10" ry="4.6" fill="#fff4dc"/><circle cx="192.5" cy="${FLOOR-18.4}" r="4" fill="#f0c9a0"/></g>
+    <g id="mary" transform="translate(166,${FLOOR}) scale(1.1)"><g id="maryb"><path d="M-17,0 Q-19,-20 -6,-31 Q0,-34 6,-29 Q12,-20 14,0Z" fill="#2b55b0"/><path d="M-17,0 L14,0 L13.4,-3.5 L-16.4,-3.5Z" fill="#f2c14e" opacity=".9"/><circle cx="1" cy="-36" r="5" fill="#e9c39b"/><path d="M-5,-36 Q1,-46 7,-36 L8,-27 L-6,-27Z" fill="#eef2fc"/><path d="M3,-22 Q12,-21 20,-16" stroke="#2b55b0" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="21" cy="-15.5" r="2.3" fill="#e9c39b"/></g></g>
+    <g id="joseph" transform="translate(234,${FLOOR}) scale(-1.1,1.1)"><g id="josephb"><path d="M-12,-3 Q-26,-6 -22,0 L-12,0Z" fill="#6b3f1c"/><path d="M-16,0 Q-18,-18 -7,-30 L5,-30 Q13,-20 15,0Z" fill="#b0742c"/><path d="M-16,0 L15,0 L14.4,-3.5 L-15.4,-3.5Z" fill="#00000026"/><path d="M-7,-30 Q0,-24 8,-30 L10,-14 Q0,-10 -9,-14Z" fill="#6b3f1c"/><circle cx="1" cy="-35" r="5" fill="#dcae84"/><path d="M-3,-34 Q1,-27 6,-34 Q2,-31 -3,-34Z" fill="#3b2412"/><path d="M-4,-37 Q1,-43 7,-37 Q4,-40 -1,-39Z" fill="#3b2412"/><path d="M3,-22 Q12,-21 20,-16" stroke="#b0742c" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="21" cy="-15.5" r="2.3" fill="#dcae84"/><line x1="-20" y1="0" x2="-20" y2="-38" stroke="#8a5d33" stroke-width="2.2" stroke-linecap="round"/></g></g>
+  <g id="gs"><g>${star4(3.2,"#fff2b0")}</g><g>${star4(2.4,"#ffe58a")}</g><g>${star4(3,"#fff2b0")}</g></g>
+</g>
+<g id="kings">${KINGS.map((k,i)=>camel(i,k)).join("")}</g>
+<g id="star" transform="translate(${STAR.x},${STAR.y})"><circle id="halo" r="40" fill="url(#glow)"/><g id="rays">${star4(18,"#fff2b0")}<g transform="rotate(45)">${star4(12,"#ffe58a")}</g></g><circle r="3.2" fill="#fff"/></g>
+<g id="grain">${grain}</g>
+<rect id="fade" width="400" height="237" fill="#050b33" opacity="1"/>`;
+const twEls=[...$("twk").children],riseEl=[...$("gs").children];
+const X0=-60,X1=229,GAP=67,W0=.6,W1=9;
+const lead=t=>X0+(X1-X0)*ease((t-W0)/(W1-W0));
+function render(t){
+ const x=lead(t),v=clamp(Math.abs(lead(t+.06)-lead(t-.06))/.12/((X1-X0)*Math.PI/2/(W1-W0)));
+ for(let i=0;i<3;i++){
+  const ph=t*7+i*1.1,a=24*v*Math.sin(ph),bob=-Math.abs(Math.sin(ph))*1.3*v;
+  $("k"+i).setAttribute("transform",`translate(${(x-GAP*i).toFixed(2)},${GROUND}) scale(1.05)`);
+  $("c"+i).setAttribute("transform",`translate(0,${bob.toFixed(2)})`);
+  const rot=(id,hx,ang)=>$(id+i).setAttribute("transform",`rotate(${ang.toFixed(1)} ${hx} -17)`);
+  rot("lfb",-11,-a);rot("lff",10,-a);rot("nb",-6,a);rot("nf",15,a);
+  $("r"+i).setAttribute("transform",`translate(0,${(bob+Math.sin(t*1.4+i)*.4*(1-v)).toFixed(2)}) rotate(${(Math.sin(ph)*v*1.2).toFixed(1)} 0 -34)`);
+ }
+ const arr=ease((t-W1+1)/3);
+ $("maryb").setAttribute("transform",`rotate(${(arr*5+Math.sin(t*1.6)*.6).toFixed(1)} 0 0)`);
+ $("josephb").setAttribute("transform",`rotate(${(arr*5+Math.sin(t*1.5+1)*.6).toFixed(1)} 0 0)`);
+ $("lglow").setAttribute("opacity",(.5+.06*Math.sin(t*9)+.04*Math.sin(t*23.3)+.12*arr).toFixed(2));
+ $("bh").setAttribute("opacity",(.6+.15*Math.sin(t*2.5)+.25*arr).toFixed(2));
+ const sp=.6+.4*ease(t/1.6),pulse=1+.06*Math.sin(t*3);
+ $("star").setAttribute("transform",`translate(${STAR.x},${STAR.y}) scale(${(sp*pulse).toFixed(3)})`);
+ $("halo").setAttribute("opacity",(.7+.25*Math.sin(t*2.2)).toFixed(2));$("rays").setAttribute("transform",`rotate(${(Math.sin(t*.8)*5).toFixed(1)})`);
+ stars.forEach((s,i)=>twEls[i].setAttribute("opacity",(.25+.75*(.5+.5*Math.sin(t*1.7+s.p))).toFixed(2)));
+ riseEl.forEach((el,k)=>{const ph=((t*.2+k/3)%1),o=clamp((t-W1+1)/2)*Math.sin(ph*Math.PI);el.setAttribute("transform",`translate(${(200+Math.sin(k*2.3+ph*3)*18).toFixed(1)},${(FLOOR-24-ph*58).toFixed(1)}) scale(${(o*.9).toFixed(2)})`)});
+ $("fade").setAttribute("opacity",(1-ease(t/.9)).toFixed(3));
+}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let start=0,raf=0;
+function frame(){const t=Math.min((performance.now()-start)/1000,HOLD);render(t);if(t<HOLD&&!document.hidden)raf=requestAnimationFrame(frame);else raf=0}
+function play(){cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(frame)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduce&&(performance.now()-start)/1000<HOLD){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}});
+document.getElementById("banner").addEventListener("click",e=>{if(!reduce&&!e.target.closest("a,button"))play()});
+window.__setT=t=>{cancelAnimationFrame(raf);render(t)};
+if(reduce)render(HOLD);else play();
 })();
 </script>
 </body>
