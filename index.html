@@ -93,7 +93,7 @@ textarea{width:100%;font:13px ui-monospace,monospace;padding:10px}
 <section style="display:flex;flex-direction:column;gap:10px">
   <div class="head"><h2>Schedule</h2><span class="mute" id="summary"></span></div>
   <div id="list"></div>
-  <div class="mute">Tap a family for directions. Drive times and miles were read from Google Maps on Dec 4, 5 and 6, so actual times may differ. Scheduled times move with check-ins and organizer changes.</div>
+  <div class="mute">Tap a family for directions. Drive times and miles were read from Google Maps, so actual times may differ. Scheduled times move with check-ins and organizer changes.</div>
 </section>
 <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
   <button id="signIn" hidden>Admin sign in</button><button id="signOut" hidden>Sign out</button>
@@ -434,12 +434,11 @@ function render(t){
 }
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let start=0,raf=0;
-function frame(){const t=((performance.now()-start)/1000)%T;render(t);if(!document.hidden)raf=requestAnimationFrame(frame);else raf=0}
+function frame(){const t=((performance.now()-start)/1000)%T;render(t);raf=requestAnimationFrame(frame)}
 function play(){cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(frame)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduce){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}});
 document.getElementById("banner").addEventListener("click",e=>{if(!reduce&&!e.target.closest("a,button"))play()});
 window.__setT=t=>{cancelAnimationFrame(raf);render(t)};
-if(reduce)render(12);else play();
+play();
 })();
 </script>
 </body>
