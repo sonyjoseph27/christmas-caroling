@@ -66,6 +66,7 @@ textarea{width:100%;font:13px ui-monospace,monospace;padding:10px}
 .mote{animation:rise 6s ease-in infinite;opacity:0}
 @keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-52px)}}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(5,12,45,.62) 0%,rgba(5,12,45,.28) 45%,rgba(5,12,45,0) 70%);pointer-events:none;z-index:1}.banner .txt{text-shadow:0 1px 10px rgba(0,0,0,.5)}.banner h1{white-space:nowrap}
+.banner{margin:0 -20px;border-radius:0}.banner .eyebrow{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -155,6 +156,14 @@ let day="d12",db=null,isAdmin=false,near=false;
 
 function nyNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
 function liveNow(k){const n=nyNow(),diff=Math.round((Date.parse(n.date)-Date.parse(DAYS[k].date))/864e5);if(diff===0)return n.min;if(diff===1&&n.min<240)return n.min+1440;return null}
+function nyEpoch(ds,min){const[y,m,d]=ds.split("-").map(Number),f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}),off=u=>{const p=Object.fromEntries(f.formatToParts(new Date(u)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-u},t0=Date.UTC(y,m-1,d)+min*6e4;return t0-off(t0-off(t0))}
+function eyebrowText(){const now=Date.now(),p2=n=>String(n).padStart(2,"0");
+ for(const k of["d12","d19"]){const st=state[k],c=compute(k),s0=nyEpoch(DAYS[k].date,st.start),e0=nyEpoch(DAYS[k].date,Math.max(c.end,st.start+30));
+  if(now<s0){const t=Math.max(0,Math.floor((s0-now)/1e3)),d=Math.floor(t/86400);return`${DAYS[k].label} Caroling starts in ${d?d+"d ":""}${p2(Math.floor(t%86400/3600))}h ${p2(Math.floor(t%3600/60))}m ${p2(t%60)}s`}
+  if(now<e0)return"Saturday, December "+DAYS[k].date.slice(8)}
+ return"Merry Christmas!"}
+function tickEyebrow(){const e=document.getElementById("dateLong");if(!e)return;const t=eyebrowText();if(e.textContent!==t)e.textContent=t}
+setInterval(tickEyebrow,1000);
 const fmt=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=((m%60)+60)%60;return`${h%12||12}:${String(mm).padStart(2,"0")} ${h<12?"AM":"PM"}`};
 const hhmm=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 const parse=v=>{const[h,m]=v.split(":").map(Number);return h*60+m};
@@ -235,7 +244,7 @@ function render(){const st=state[day],c=compute(day),plan=compute(day,false),s=s
  const nk=s.cur?kind(c,s.cur):"",started=c.go||c.vis.some(r=>r.has),ca=s.cur?addrOf(s.cur.s,st):"";
  const label=!s.cur?"Complete":!started?"First home":nk==="here"?"We are here":nk==="go"?"On the way":"Up next";
  const detail=!s.cur?s.sub:!started?"Planned start "+fmt(st.start)+". No check-ins yet.":s.sub;
- $("#dateLong").textContent="Saturday, December "+DAYS[day].date.slice(8)+(liveNow(day)!=null?" · Today":"");
+ tickEyebrow();
  $("#now").className="card "+nk;
  $("#now").innerHTML=`<div><div class="state">${label}</div><div class="big">${esc(s.cur?s.cur.s.n:"Merry Christmas!")}</div><div class="mute" style="font-size:15px">${ca?esc(ca)+"<br>":""}${esc(detail)}</div></div><div class="stats"><div><span>Start</span><b>${fmt(st.start)}</b></div><div><span>Finish</span><b>${fmt(c.end)}</b>${dt}</div><div><span>Homes</span><b>${c.vis.length}</b></div></div>${s.cur&&st.gate[s.cur.s.id]?`<div class="gatebig">🔑 Gate code <b>${esc(st.gate[s.cur.s.id])}</b></div>`:""}${ca?`<a class="pill" href="${esc(nav(s.cur.s,st))}" target="_blank" rel="noopener">Get Directions</a>`:""}`;
  $("#summary").textContent=`${dur(c.driveTotal)} driving · ${c.miles.toFixed(1)} mi${c.unknown?` + ${c.unknown} to confirm`:""}`;
