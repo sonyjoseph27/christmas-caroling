@@ -67,21 +67,46 @@ textarea{width:100%;font:13px ui-monospace,monospace;padding:10px}
 @keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-52px)}}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(5,12,45,.62) 0%,rgba(5,12,45,.28) 45%,rgba(5,12,45,0) 70%);pointer-events:none;z-index:1}.banner .txt{text-shadow:0 1px 10px rgba(0,0,0,.5)}.banner h1{white-space:nowrap}
 .banner{margin:0 -20px;border-radius:0}.banner .eyebrow{font-variant-numeric:tabular-nums}
+
+.songs-mode .route-only{display:none!important}main:not(.songs-mode) #songsSec{display:none}
+#songsSec .sidx{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#songsSec .srow{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;background:var(--fill);border:0;border-radius:16px;text-align:left;font-size:18px;color:var(--ink);font-weight:600}
+#songsSec .snum{flex:0 0 38px;height:38px;border-radius:50%;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;font-size:17px;font-weight:700}
+#songsSec .stxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#songsSec .stxt b{font-size:19px;line-height:1.3;font-weight:700}#songsSec .stxt small{color:var(--mute);font-size:14px;font-weight:500}
+#songsSec .stag{font-size:12px;color:var(--mute);background:var(--card);border-radius:8px;padding:3px 8px;white-space:nowrap;font-weight:600}
+#songsSec .chev{font-size:28px;color:var(--mute);font-weight:400}
+#songsSec .sgrow{display:flex;flex-wrap:wrap;gap:10px}#songsSec .sgrow .tabs{flex:1 1 180px}
+#songsSec .tabs button{min-height:48px;font-size:17px;font-weight:700}
+#songsSec .lyr{white-space:pre-wrap;line-height:1.8;color:var(--ink);overflow-wrap:anywhere;padding:2px 0 6px}
+#songsSec .lyr.ml{font-family:"Noto Sans Malayalam","Kohinoor Malayalam","Malayalam Sangam MN","Manjari",system-ui,sans-serif;line-height:1.95}
+#songsSec .stitle{font-size:26px;line-height:1.25;margin:2px 0 0}
+#songsSec .ssub{color:var(--mute);font-size:16px;margin:-8px 0 0}
+#songsSec .sbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#songsSec .sbar button,#songsSec .snav button,#songsSec .sadm button{background:var(--fill);min-height:50px;font-size:17px;border:0;border-radius:14px;padding:0 18px;color:var(--ink);font-weight:700}
+#songsSec .snav{display:grid;grid-template-columns:1fr 1fr;gap:10px}#songsSec .sadm{display:flex;gap:10px;flex-wrap:wrap}
+#songsSec .sadm button.danger{color:var(--leftText)}
+#songsSec button:disabled{opacity:.35}
+#songsSec .snote{background:rgba(255,204,0,.18);border-radius:12px;padding:10px 12px;font-size:15px;margin:0}
+#songsSec label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+#songsSec input,#songsSec textarea{padding:13px 14px;font-size:17px;color:var(--ink);width:100%;border:0;background:var(--fill);border-radius:12px;font-family:inherit}
+#songsSec textarea{line-height:1.6;min-height:200px}
+#songsSec .pill.add{width:100%;border:0;cursor:pointer;color:#fff;font-size:17px}
 </style>
 </head>
 <body>
 <main>
 <header class="banner" id="banner" aria-label="MT Christmas Caroling"><svg id="sc" viewBox="0 0 400 237" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Nativity scene at night: wise men on camels follow a bright star to the stable where Mary, Joseph and baby Jesus rest"></svg><div class="txt"><div class="eyebrow" id="dateLong"></div><h1>MT Christmas Caroling</h1><div class="mute" id="sync">Connecting to live updates…</div></div></header>
-<div class="tabs" id="views" hidden><button id="vView">Map &amp; schedule</button><button id="vAdmin">Admin</button></div>
-<div class="tabs"><button data-day="d12">December 12</button><button data-day="d19">December 19</button></div>
-<section class="card" id="now"></section>
-<section class="card" id="ciCard" hidden>
+<div class="tabs" id="pages" role="tablist" aria-label="Sections"><button data-page="route" role="tab">Route</button><button data-page="songs" role="tab">Songs</button></div>
+<div class="tabs route-only" id="views" hidden><button id="vView">Map &amp; schedule</button><button id="vAdmin">Admin</button></div>
+<div class="tabs route-only"><button data-day="d12">December 12</button><button data-day="d19">December 19</button></div>
+<section class="card route-only" id="now"></section>
+<section class="card route-only" id="ciCard" hidden>
   <h2>Check In</h2>
   <button id="ciBtn"></button>
   <div class="row"><input type="time" id="ciTime" aria-label="Check-in time"><button id="skipBtn">Skip next home</button><button id="undoBtn">Undo</button></div>
   <div class="mute">On caroling day the time fills with the current time; change it if you tap late. On other days it fills with the planned start, for practice.</div>
 </section>
-<section class="card" id="orgCard" hidden>
+<section class="card route-only" id="orgCard" hidden>
   <h2>Plan</h2>
   <div>
     <div class="field"><label for="start">Start time</label><input type="time" id="start"></div>
@@ -94,7 +119,7 @@ textarea{width:100%;font:13px ui-monospace,monospace;padding:10px}
   <div class="row"><button id="copy">Copy update for the group chat</button><button id="reset">Clear check-ins for this day</button><button id="resetOrder">Restore spreadsheet order</button></div>
   <textarea id="copyBox" rows="6" hidden readonly></textarea>
 </section>
-<section class="card" id="mapCard">
+<section class="card route-only" id="mapCard">
   <div class="head"><h2>Route</h2><div class="seg"><button id="vAll">Whole route</button><button id="vNear">Current stretch</button></div></div>
   <div id="map"></div>
   <div class="foot">
@@ -102,11 +127,12 @@ textarea{width:100%;font:13px ui-monospace,monospace;padding:10px}
     <div class="mute">Hover over or tap a number to see the family. Lines show visiting order, not roads.</div>
   </div>
 </section>
-<section style="display:flex;flex-direction:column;gap:10px">
+<section class="route-only" style="display:flex;flex-direction:column;gap:10px">
   <div class="head"><h2>Schedule</h2><span class="mute" id="summary"></span></div>
   <div id="list"></div>
   <div class="mute">Tap a family for directions. Scheduled times move with check-ins and organizer changes.</div>
 </section>
+<section class="card" id="songsSec" aria-live="polite"></section>
 <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
   <button id="signIn" hidden>Admin sign in</button><button id="signOut" hidden>Sign out</button>
   <div class="mute" id="authMsg" role="status"></div>
@@ -239,6 +265,7 @@ function renderMap(c){const st=state[day],pts=c.vis.filter(r=>r.s.lat);const cur
  const again=keep&&$(`#map [data-pin="${keep}"]`);if(again)showTip(again,touch)}
 
 function render(){const st=state[day],c=compute(day),plan=compute(day,false),s=statusText(day,c),act=nextAction(c);
+ document.querySelector("main").classList.toggle("songs-mode",page==="songs");document.querySelectorAll("[data-page]").forEach(b=>{b.classList.toggle("on",b.dataset.page===page);b.setAttribute("aria-selected",b.dataset.page===page)});renderSongs();
  document.querySelectorAll("[data-day]").forEach(b=>b.classList.toggle("on",b.dataset.day===day));
  const diff=Math.round(c.end-plan.end),dt=diff>0?`<small class="late">${diff} min late</small>`:diff<0?`<small class="early">${-diff} min early</small>`:"";
  const nk=s.cur?kind(c,s.cur):"",started=c.go||c.vis.some(r=>r.has),ca=s.cur?addrOf(s.cur.s,st):"";
@@ -332,6 +359,48 @@ $("#copy").onclick=async()=>{const c=compute(day),s=statusText(day,c);
  try{await navigator.clipboard.writeText(text);$("#copy").textContent="Copied ✓"}catch(e){box.select();$("#copy").textContent="Select and copy below"}
  setTimeout(()=>$("#copy").textContent="Copy update for the group chat",2500)};
 
+/* ===== Songs ===== */
+const SEED=()=>["Bethlahem Puriyilayi Vannu Pirannunni Yeshu","Daivam Pirakkunnu","Pulkudilil Kalthottilil","Sam Sam Sampramayi"].map((t,i)=>({id:"s"+(i+1),en:t,ml:"",le:"",lm:""}));
+let page="route",songs=SEED(),songId=null,lang="ml",sz=1,sq="",editing=null,delArm=null,lastSongsHTML="";
+try{lang=localStorage.getItem("carolLang")==="en"?"en":"ml";const v=localStorage.getItem("carolSize");if(v!==null&&v!==""&&!isNaN(+v))sz=Math.min(3,Math.max(0,+v))}catch(e){}
+const SZ=[19,22,26,31];
+function cleanSongs(a){return(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").slice(0,200).map((x,i)=>({id:String(x.id||"s"+(i+1)).slice(0,24),en:String(x.en||"").slice(0,120),ml:String(x.ml||"").slice(0,120),le:String(x.le||"").slice(0,20000),lm:String(x.lm||"").slice(0,20000)}))}
+const titleOf=s=>(lang==="ml"?(s.ml||s.en):(s.en||s.ml))||"Untitled";
+const subOf=s=>{const o=lang==="ml"?s.en:s.ml,t=titleOf(s);return o&&o!==t?o:""};
+const noText=s=>!s.lm.trim()&&!s.le.trim();
+function songBar(){return`<div class="sgrow"><div class="tabs" role="group" aria-label="Lyrics language"><button data-lang="ml" class="${lang==="ml"?"on":""}" aria-pressed="${lang==="ml"}">മലയാളം</button><button data-lang="en" class="${lang==="en"?"on":""}" aria-pressed="${lang==="en"}">English</button></div><div class="tabs" role="group" aria-label="Text size" style="flex:0 1 150px"><button data-sz="-1" aria-label="Smaller text"${sz===0?" disabled":""}>A−</button><button data-sz="1" aria-label="Larger text"${sz===3?" disabled":""}>A+</button></div></div>`}
+function songRows(){const q=sq.trim().toLowerCase(),f=songs.filter(s=>!q||(s.en+" "+s.ml).toLowerCase().includes(q));
+ if(!f.length)return`<p class="mute" style="font-size:16px">${songs.length?"No songs match your search.":"No songs yet."}</p>`;
+ return`<ol class="sidx">${f.map(s=>`<li><button class="srow" data-song="${esc(s.id)}"><span class="snum">${songs.indexOf(s)+1}</span><span class="stxt"><b>${esc(titleOf(s))}</b>${subOf(s)?`<small>${esc(subOf(s))}</small>`:""}</span>${noText(s)?'<span class="stag">No lyrics yet</span>':""}<span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ol>`}
+function songIndex(){return`<div class="head"><h2>Songs</h2><span class="mute">${songs.length} song${songs.length===1?"":"s"}</span></div>${songBar()}<input id="sq" type="search" placeholder="Search songs" aria-label="Search songs" autocomplete="off" value="${esc(sq)}"><div id="slist">${songRows()}</div>${adminView()?'<button class="pill add" id="sadd">+ Add a song</button>':""}`}
+function songView(s){const i=songs.indexOf(s),adm=adminView(),txt=lang==="ml"?s.lm:s.le,alt=lang==="ml"?s.le:s.lm,fb=!txt.trim()&&alt.trim(),show=txt.trim()?txt:alt,shown=fb?(lang==="ml"?"en":"ml"):lang;
+ return`<div class="sbar"><button data-act="index">← All songs</button><span class="mute" style="font-size:15px">${i+1} of ${songs.length}</span></div>${songBar()}<h2 class="stitle">${esc(titleOf(s))}</h2>${subOf(s)?`<p class="ssub">${esc(subOf(s))}</p>`:""}${fb?`<p class="snote">${lang==="ml"?"Malayalam":"English"} lyrics haven’t been added yet. Showing the ${lang==="ml"?"English":"Malayalam"} version.</p>`:""}${show.trim()?`<div class="lyr ${shown==="ml"?"ml":""}" style="font-size:${SZ[sz]}px"${shown==="ml"?' lang="ml"':""}>${esc(show)}</div>`:'<p class="mute" style="font-size:16px">No lyrics have been added for this song yet.</p>'}<div class="snav"><button data-act="prev"${i<=0?" disabled":""}>‹ Previous</button><button data-act="next"${i>=songs.length-1?" disabled":""}>Next ›</button></div>${adm?`<div class="sadm"><button data-act="edit">Edit</button><button class="danger" data-act="del">${delArm===s.id?"Tap again to delete":"Delete"}</button></div>`:""}`}
+function songEditor(){const s=editing==="new"?{en:"",ml:"",le:"",lm:""}:(songs.find(x=>x.id===editing)||{en:"",ml:"",le:"",lm:""});
+ return`<div class="sbar"><button data-act="cancel">← Cancel</button></div><h2>${editing==="new"?"Add a song":"Edit song"}</h2><label>Title in English<input id="fen" maxlength="120" value="${esc(s.en)}"></label><label>Title in Malayalam (optional)<input id="fml" maxlength="120" lang="ml" value="${esc(s.ml)}"></label><label>Lyrics in Malayalam<textarea id="flm" rows="12" lang="ml">${esc(s.lm)}</textarea></label><label>Lyrics in English<textarea id="fle" rows="12">${esc(s.le)}</textarea></label><p class="mute" style="font-size:14px;margin:0">Leave a blank line between verses. You can add one language now and the other later.</p><p class="mute" id="fmsg" role="alert" style="color:var(--leftText);margin:0"></p><div class="sadm"><button class="pill add" data-act="save">Save song</button></div>`}
+function renderSongs(){const el=$("#songsSec");if(!el||page!=="songs")return;
+ let h;if(editing&&adminView())h=songEditor();else{editing=null;const s=songs.find(x=>x.id===songId);h=s?songView(s):(songId=null,songIndex())}
+ if(h===lastSongsHTML)return;lastSongsHTML=h;el.innerHTML=h}
+function persistSongs(){lastSongsHTML="";render();if(!db||!isAdmin)return;db.doc("songs/all").set({list:JSON.parse(JSON.stringify(songs))}).then(()=>{$("#sync").textContent="● Live: songs saved for everyone."}).catch(e=>{$("#sync").textContent="⚠ Songs were not saved ("+(e.code||"error")+")."})}
+function goSong(id){songId=id;delArm=null;editing=null;lastSongsHTML="";renderSongs();const t=$("#songsSec").getBoundingClientRect().top+scrollY-12;scrollTo(0,Math.max(0,t))}
+$("#songsSec").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem("carolLang",lang)}catch(x){}renderSongs();return}
+ if(b.dataset.sz){sz=Math.min(3,Math.max(0,sz+ +b.dataset.sz));try{localStorage.setItem("carolSize",sz)}catch(x){}renderSongs();return}
+ if(b.dataset.song){goSong(b.dataset.song);return}
+ if(b.id==="sadd"){editing="new";lastSongsHTML="";renderSongs();scrollTo(0,Math.max(0,$("#songsSec").getBoundingClientRect().top+scrollY-12));return}
+ const a=b.dataset.act;if(!a)return;const i=songs.findIndex(x=>x.id===songId);
+ if(a==="index"){songId=null;delArm=null;lastSongsHTML="";renderSongs()}
+ else if(a==="prev"&&i>0)goSong(songs[i-1].id);
+ else if(a==="next"&&i>=0&&i<songs.length-1)goSong(songs[i+1].id);
+ else if(a==="edit"&&adminView()){editing=songId;lastSongsHTML="";renderSongs()}
+ else if(a==="cancel"){editing=null;lastSongsHTML="";renderSongs()}
+ else if(a==="del"&&adminView()){if(delArm!==songId){delArm=songId;lastSongsHTML="";renderSongs()}else{songs=songs.filter(x=>x.id!==songId);songId=null;delArm=null;persistSongs()}}
+ else if(a==="save"&&adminView()){const en=$("#fen").value.trim(),ml=$("#fml").value.trim(),le=$("#fle").value.replace(/\s+$/,""),lm=$("#flm").value.replace(/\s+$/,"");
+  if(!en&&!ml){$("#fmsg").textContent="Please enter a song title.";return}
+  if(editing==="new"){const id="s"+Date.now().toString(36);songs.push({id,en,ml,le,lm});songId=id}
+  else{const s=songs.find(x=>x.id===editing);if(s)Object.assign(s,{en,ml,le,lm})}
+  editing=null;persistSongs()}});
+$("#songsSec").addEventListener("input",e=>{if(e.target.id==="sq"){sq=e.target.value;$("#slist").innerHTML=songRows()}});
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;document.activeElement.blur();lastSongsHTML="";render();scrollTo(0,0)});
 const today=nyNow().date;if(today>DAYS.d12.date)day="d19";
 render();setTimeNow();setInterval(()=>{if(isAdmin&&!$("#ciTime").dataset.touched)setTimeNow();render()},30000);
 
@@ -355,6 +424,7 @@ const NOTLIVE="⚠ Live updates aren’t set up yet. Times shown are the origina
    if(!cached){clearTimeout(slow);$("#sync").textContent="● Live: updates appear automatically."}
    else if($("#sync").textContent.startsWith("●"))$("#sync").textContent="⚠ Connection lost. Times may be out of date.";
    render()},err=>{clearTimeout(slow);console.error(err);$("#sync").textContent="⚠ Live updates stopped ("+(err.code||"error")+"). Reload the page."});
+ fs.onSnapshot(fs.doc(store,"songs","all"),snap=>{const d=snap.exists()?snap.data():null;songs=d&&Array.isArray(d.list)?cleanSongs(d.list):SEED();lastSongsHTML="";renderSongs()},err=>console.error(err));
  const provider=new fa.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
  $("#signIn").onclick=()=>{$("#authMsg").textContent="";fa.signInWithPopup(auth,provider).catch(e=>{$("#authMsg").textContent="Sign-in didn’t finish ("+(e.code||"error")+"). Open this page in Safari or Chrome and allow pop-ups."})};
  $("#signOut").onclick=()=>fa.signOut(auth);
